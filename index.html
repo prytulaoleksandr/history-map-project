@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Історична карта України — підготовка до НМТ</title>
+
+<!-- Блок 1: бібліотеки -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<!-- Блок 2: ваші стилі -->
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+<!-- Блок 3: розмітка -->
+<div id="map" aria-label="Історична карта України"></div>
+
+<button class="toggle-sidebar" id="toggleSidebar" type="button">Меню</button>
+
+<aside class="sidebar" id="sidebar">
+  <header class="brand">
+    <h1>Історична карта України</h1>
+    <p>Рухайте повзунок часу, відкривайте події на карті та проходьте тести до НМТ.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-events" aria-selected="true" aria-controls="panel-events">Події</button>
+    <button class="tab" role="tab" id="tab-teacher" aria-selected="false" aria-controls="panel-teacher">Для викладача</button>
+  </div>
+
+  <section class="panel active" id="panel-events" role="tabpanel" aria-labelledby="tab-events">
+    <div class="filter">
+      <label for="mode" style="display:contents">Показувати:</label>
+      <select id="mode">
+        <option value="upto">усі події до обраного року</option>
+        <option value="near">лише ±50 років від обраного</option>
+        <option value="all">усі події</option>
+      </select>
+    </div>
+    <ul class="event-list" id="eventList"></ul>
+  </section>
+
+  <section class="panel" id="panel-teacher" role="tabpanel" aria-labelledby="tab-teacher">
+    <form id="eventForm" novalidate>
+      <label>Назва події
+        <input type="text" id="fTitle" placeholder="Наприклад, Битва під Берестечком" required>
+      </label>
+      <div class="row">
+        <label>Рік
+          <input type="number" id="fYear" min="900" max="2020" placeholder="1651" required>
+        </label>
+        <label>Широта
+          <input type="number" id="fLat" step="any" placeholder="50.4900" required>
+        </label>
+        <label>Довгота
+          <input type="number" id="fLng" step="any" placeholder="25.1500" required>
+        </label>
+      </div>
+      <label>Опис
+        <textarea id="fDesc" placeholder="Коротко опишіть подію та її значення" required></textarea>
+      </label>
+      <label>Посилання на тест
+        <input type="url" id="fTest" placeholder="https://forms.gle/...">
+      </label>
+      <p class="hint">Порада: у Google Maps натисніть правою кнопкою миші на місце — перше число в підказці це широта, друге — довгота. Також можна просто клікнути по карті, коли ця вкладка відкрита.</p>
+      <button class="btn" type="submit">Додати подію</button>
+      <p class="msg" id="formMsg" role="status"></p>
+      <button class="btn ghost" type="button" id="resetBtn">Видалити мої додані події</button>
+    </form>
+  </section>
+</aside>
+
+<footer class="timeline">
+  <div class="year-badge">
+    <small>Обраний рік</small>
+    <output id="yearOut" for="yearRange">988</output>
+  </div>
+  <div class="slider-wrap">
+    <input type="range" id="yearRange" min="900" max="2020" step="1" value="988" aria-label="Рік">
+    <div class="ticks" aria-hidden="true">
+      <span>900</span><span>1100</span><span>1300</span><span>1500</span><span>1700</span><span>1900</span><span>2020</span>
+    </div>
+  </div>
+</footer>
+
+<!-- Блок 4: скрипти (спочатку Leaflet, потім ваш код) -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
