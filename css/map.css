@@ -1,0 +1,109 @@
+/* ==========================================================
+   map.css — маркери, підписи держав, легенда, картки подій
+   ========================================================== */
+.leaflet-container { font-family: "Onest", system-ui, sans-serif; }
+.leaflet-control-attribution { background: rgba(23, 32, 48, .8) !important; color: var(--muted) !important; }
+.leaflet-control-attribution a { color: var(--blue) !important; }
+.leaflet-control-scale-line { background: rgba(23, 32, 48, .7); color: var(--muted); border-color: var(--muted); }
+.leaflet-bar a { background: var(--chrome) !important; color: var(--ink) !important; border-color: var(--line) !important; }
+
+/* Маркер події: кружок із символом категорії */
+.mk {
+  display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  color: #fff; border: 2px solid rgba(255, 255, 255, .85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .5); transition: transform .12s;
+}
+.mk svg { width: 14px; height: 14px; }
+.mk.key { border-color: #fff; box-shadow: 0 0 0 2px rgba(231, 183, 59, .55), 0 2px 6px rgba(0, 0, 0, .5); }
+.mk.custom { border-style: dashed; }
+.mk.active { transform: scale(1.25); box-shadow: 0 0 0 4px rgba(255, 255, 255, .35), 0 2px 8px rgba(0, 0, 0, .6); }
+.leaflet-marker-icon:hover .mk { transform: scale(1.15); }
+.mk-b { background: var(--red); }
+.mk-p { background: var(--blue); }
+.mk-e { background: var(--gold); color: #2a2208; }
+.mk-t { background: var(--green); }
+.mk-c { background: var(--violet); }
+
+/* Підпис біля маркера */
+.leaflet-tooltip.mk-label {
+  background: rgba(23, 32, 48, .88); color: var(--ink); border: 0; border-radius: 6px;
+  padding: 2px 7px; font-size: 12px; font-weight: 500; box-shadow: none; white-space: nowrap;
+}
+.leaflet-tooltip.mk-label::before { display: none; }
+.leaflet-tooltip.state-tt {
+  background: var(--chrome); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow);
+  max-width: 280px; white-space: normal;
+}
+.leaflet-tooltip.state-tt::before { display: none; }
+.tt-note { color: var(--muted); font-size: 12px; }
+
+/* Назви держав на карті */
+.state-label {
+  display: block; transform: translate(-50%, -50%); width: max-content; max-width: 180px; text-align: center;
+  font-family: "Literata", Georgia, serif; font-weight: 600; line-height: 1.15;
+  color: rgba(237, 240, 245, .55); text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+}
+.state-label.sm { font-size: 11px; }
+.state-label.md { font-size: 13px; }
+.state-label.lg { font-size: 16px; letter-spacing: .02em; }
+.state-label.ua { color: #f6d77c; font-size: 14px; }
+
+/* Категорії над картою */
+.map-chips {
+  position: absolute; z-index: 900; top: 12px; left: 12px; right: 290px;
+  display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none;
+}
+.cat-chip {
+  pointer-events: auto; display: flex; align-items: center; gap: 7px;
+  padding: 4px 10px 4px 4px; border: 0; border-radius: 99px;
+  background: rgba(23, 32, 48, .92); color: var(--ink); font-size: 13px; box-shadow: 0 2px 10px rgba(0, 0, 0, .3);
+}
+.cat-chip b { font-weight: 500; color: var(--muted); font-size: 12px; }
+.cat-chip:not(.on) { opacity: .5; }
+.cat-chip:not(.on) .mk-mini { background: var(--raise); }
+.mk-mini { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: #fff; }
+.mk-mini svg { width: 12px; height: 12px; }
+
+/* Легенда */
+.legend {
+  position: absolute; z-index: 900; top: 12px; right: 12px; width: 264px;
+  background: rgba(23, 32, 48, .95); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.legend-head {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  padding: 10px 12px; border: 0; background: none; font-weight: 600; font-size: 13.5px; text-align: left;
+}
+.legend-head svg { width: 12px; height: 12px; transition: transform .2s; }
+.legend.closed .legend-head svg { transform: rotate(-90deg); }
+.legend.closed .legend-body { display: none; }
+.legend-body { padding: 0 12px 12px; max-height: 300px; overflow-y: auto; }
+.lg-row { display: flex; align-items: center; gap: 8px; padding: 3px 0; font-size: 13px; }
+.lg-row i { width: 12px; height: 12px; border-radius: 3px; flex: none; opacity: .85; }
+.lg-row.ua span { color: #f6d77c; font-weight: 500; }
+.lg-row.ua i { outline: 1.5px dashed #f6d77c; outline-offset: 1px; }
+.lg-note { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+
+/* Картка події */
+.leaflet-popup-content-wrapper { background: var(--chrome); color: var(--ink); border-radius: 14px; box-shadow: var(--shadow); border: 1px solid var(--line); }
+.leaflet-popup-tip { background: var(--chrome); }
+.leaflet-popup-content { margin: 16px 18px; }
+.leaflet-container a.leaflet-popup-close-button { color: var(--muted); }
+.pop-date { display: flex; align-items: center; gap: 7px; font-size: 13px; font-weight: 600; color: var(--gold); }
+.must { margin-left: auto; font-style: normal; font-size: 11.5px; font-weight: 500; color: #1b1606; background: var(--gold); border-radius: 99px; padding: 1px 8px; }
+.pop-title { font-size: 18px; line-height: 1.3; margin: 6px 0 8px; }
+.pop-text { font-size: 14px; line-height: 1.55; margin: 0 0 8px; }
+.pop-meta { font-size: 12.5px; color: var(--muted); margin: 0 0 12px; }
+.pop-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.pop-btn {
+  padding: 7px 11px; border-radius: 9px; border: 0; font-size: 13px; font-weight: 600;
+  background: var(--gold); color: #1b1606 !important; text-decoration: none;
+}
+.pop-btn.ghost { background: var(--raise); color: var(--ink) !important; font-weight: 500; }
+.pop-btn.ghost:hover { background: var(--line); }
+
+@media (max-width: 900px) {
+  .legend { width: 200px; top: auto; bottom: 12px; right: 56px; }
+  .legend:not(.closed) .legend-body { max-height: 180px; }
+  .map-chips { right: 12px; flex-wrap: nowrap; overflow-x: auto; pointer-events: auto; padding-bottom: 4px; }
+  .cat-chip { flex: none; }
+}

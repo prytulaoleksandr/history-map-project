@@ -1,0 +1,61 @@
+/* ==========================================================
+   timeline.css — нижня стрічка часу
+   ========================================================== */
+.timeline { background: var(--chrome); border-top: 1px solid var(--line); padding: 10px 16px 8px; }
+.tl-head { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+.topic-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; flex: 1; padding-bottom: 2px; }
+.chip {
+  flex: none; padding: 5px 12px; border: 0; border-radius: 99px; background: var(--raise);
+  color: var(--muted); font-size: 13px; font-weight: 500;
+}
+.chip:hover { color: var(--ink); }
+.chip.on { background: var(--ink); color: var(--chrome); }
+.tl-meta { flex: none; font-size: 12.5px; color: var(--muted); }
+
+.tl-body { display: grid; grid-template-columns: 132px 1fr; gap: 18px; align-items: end; }
+.year-badge output {
+  display: block; font-family: "Literata", Georgia, serif; font-size: 40px; font-weight: 700; line-height: 1;
+  color: var(--gold); font-variant-numeric: tabular-nums;
+}
+.year-badge small { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+/* Доріжка: підписи → точки → повзунок → роки */
+.track { position: relative; }
+.track-lanes { position: relative; height: 74px; }
+.tl-dots { position: absolute; left: 0; right: 0; bottom: 0; height: 12px; }
+.tl-dot { position: absolute; bottom: 2px; transform: translateX(-50%); width: 7px; height: 7px; opacity: .9; }
+.tl-dot.key { width: 9px; height: 9px; bottom: 1px; box-shadow: 0 0 0 1.5px var(--chrome); }
+.tl-label {
+  position: absolute; display: flex; align-items: center; gap: 5px; max-width: 220px;
+  padding: 1px 6px 1px 0; border: 0; background: none; color: var(--ink); font-size: 12px; line-height: 17px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transform: translateX(-4px);
+}
+.tl-label i { width: 8px; height: 8px; }
+.tl-label:hover { color: var(--gold); }
+.future { opacity: .25 !important; }
+
+input[type="range"]#yearRange {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 22px; margin: 2px 0 0;
+  background: transparent; cursor: pointer; padding: 0; border: 0;
+}
+#yearRange::-webkit-slider-runnable-track { height: 4px; border-radius: 99px; background: var(--line); }
+#yearRange::-moz-range-track { height: 4px; border-radius: 99px; background: var(--line); }
+#yearRange::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%;
+  background: var(--gold); border: 3px solid var(--chrome); box-shadow: 0 0 0 2px var(--gold);
+}
+#yearRange::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: 3px solid var(--chrome); box-shadow: 0 0 0 2px var(--gold); }
+
+.track-axis { position: relative; height: 16px; font-size: 11.5px; color: var(--muted); }
+.track-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.track-axis span:first-child { transform: none; }
+
+@media (max-width: 900px) {
+  .timeline { padding: 8px 10px 6px; }
+  .tl-meta { display: none; }
+  .tl-body { grid-template-columns: 1fr; gap: 2px; }
+  .year-badge { display: flex; align-items: baseline; gap: 10px; }
+  .year-badge output { font-size: 28px; }
+  .track-lanes { height: 16px; }
+  .tl-label { display: none; }
+}
