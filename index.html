@@ -5,90 +5,201 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Історична карта України — підготовка до НМТ</title>
 
-<!-- Блок 1: бібліотеки -->
+<!-- Бібліотеки -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:wght@600;700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600;7..72,700&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
-<!-- Блок 2: ваші стилі -->
-<link rel="stylesheet" href="style.css">
+<!-- Стилі (розбиті за частинами інтерфейсу) -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/layout.css">
+<link rel="stylesheet" href="css/map.css">
+<link rel="stylesheet" href="css/sidebar.css">
+<link rel="stylesheet" href="css/timeline.css">
+<link rel="stylesheet" href="css/lesson.css">
 </head>
 
 <body>
-<!-- Блок 3: розмітка -->
-<div id="map" aria-label="Історична карта України"></div>
+<!-- ===== Верхня панель ===== -->
+<header class="topbar">
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 4v24M4 16h24" stroke="currentColor" stroke-width="1.2" opacity=".5"/><path d="M16 7l3.5 9L16 25l-3.5-9z" fill="currentColor"/></svg>
+    <span>Історична карта України</span>
+  </div>
+  <label class="search">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13 13l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    <input type="search" id="search" placeholder="Пошук: подія, дата, місце…" autocomplete="off">
+  </label>
+  <button class="btn-lesson" id="lessonStart" type="button">Почати урок</button>
+  <button class="btn-icon only-mobile" id="toggleSidebar" type="button" aria-label="Відкрити список подій">☰</button>
+</header>
 
-<button class="toggle-sidebar" id="toggleSidebar" type="button">Меню</button>
+<!-- ===== Карта ===== -->
+<main class="map-wrap">
+  <div id="map" aria-label="Історична карта України"></div>
 
+  <!-- Фільтр категорій -->
+  <div class="map-chips" id="catChips" role="group" aria-label="Категорії подій"></div>
+
+  <!-- Легенда кордонів -->
+  <section class="legend" id="legend" aria-live="polite">
+    <button class="legend-head" id="legendToggle" type="button" aria-expanded="true">
+      <span id="legendTitle">Кордони</span>
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    </button>
+    <div class="legend-body" id="legendBody"></div>
+  </section>
+
+  <!-- Картка режиму уроку -->
+  <section class="lesson-card" id="lessonCard" hidden aria-live="polite">
+    <div class="lesson-top">
+      <span id="lessonStep">1 / 1</span>
+      <button class="btn-icon" id="lessonClose" type="button" aria-label="Завершити урок">✕</button>
+    </div>
+    <div class="lesson-date" id="lessonDate"></div>
+    <h2 class="lesson-title" id="lessonTitle"></h2>
+    <p class="lesson-text" id="lessonText"></p>
+    <div class="lesson-nav">
+      <button class="btn ghost" id="lessonPrev" type="button">← Назад</button>
+      <button class="btn" id="lessonNext" type="button">Далі →</button>
+    </div>
+  </section>
+</main>
+
+<!-- ===== Бічна панель ===== -->
 <aside class="sidebar" id="sidebar">
-  <header class="brand">
-    <h1>Історична карта України</h1>
-    <p>Рухайте повзунок часу, відкривайте події на карті та проходьте тести до НМТ.</p>
-  </header>
-
   <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tab-events" aria-selected="true" aria-controls="panel-events">Події</button>
-    <button class="tab" role="tab" id="tab-teacher" aria-selected="false" aria-controls="panel-teacher">Для викладача</button>
+    <button class="tab" role="tab" id="tab-events"  aria-selected="true"  aria-controls="panel-events">Події</button>
+    <button class="tab" role="tab" id="tab-plan"    aria-selected="false" aria-controls="panel-plan">План уроку</button>
+    <button class="tab" role="tab" id="tab-quiz"    aria-selected="false" aria-controls="panel-quiz">Тренажер</button>
+    <button class="tab" role="tab" id="tab-teacher" aria-selected="false" aria-controls="panel-teacher">Додати</button>
   </div>
 
+  <!-- Події -->
   <section class="panel active" id="panel-events" role="tabpanel" aria-labelledby="tab-events">
-    <div class="filter">
-      <label for="mode" style="display:contents">Показувати:</label>
-      <select id="mode">
-        <option value="upto">усі події до обраного року</option>
-        <option value="near">лише ±50 років від обраного</option>
-        <option value="all">усі події</option>
-      </select>
+    <div class="filters">
+      <label class="field">Тема
+        <select id="topicSelect"></select>
+      </label>
+      <label class="field">Показувати
+        <select id="mode">
+          <option value="upto">події до обраного року</option>
+          <option value="near">±50 років від обраного</option>
+          <option value="all">усі події теми</option>
+        </select>
+      </label>
+      <label class="check">
+        <input type="checkbox" id="keyOnly">
+        <span>Лише дати, які треба знати напам’ять</span>
+      </label>
     </div>
+    <p class="count" id="eventCount"></p>
     <ul class="event-list" id="eventList"></ul>
   </section>
 
+  <!-- План уроку -->
+  <section class="panel" id="panel-plan" role="tabpanel" aria-labelledby="tab-plan">
+    <p class="hint">Оберіть тему і позначте події, які покажете на уроці. Режим уроку проведе по них по черзі: карта, кордони й рік зміняться самі. Гортати можна стрілками ← →.</p>
+    <label class="field">Тема уроку
+      <select id="planTopic"></select>
+    </label>
+    <div class="plan-actions">
+      <button class="link" type="button" id="planKey">Обов’язкові</button>
+      <button class="link" type="button" id="planAll">Усі</button>
+      <button class="link" type="button" id="planNone">Жодної</button>
+    </div>
+    <ul class="plan-list" id="planList"></ul>
+    <button class="btn wide" type="button" id="planStart">Почати урок</button>
+  </section>
+
+  <!-- Тренажер -->
+  <section class="panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz">
+    <label class="field">Тема для тренування
+      <select id="quizTopic"></select>
+    </label>
+    <div class="quiz-score" id="quizScore">Правильних відповідей: 0 з 0</div>
+    <div class="quiz" id="quizBox"></div>
+  </section>
+
+  <!-- Для викладача -->
   <section class="panel" id="panel-teacher" role="tabpanel" aria-labelledby="tab-teacher">
     <form id="eventForm" novalidate>
-      <label>Назва події
+      <label class="field">Назва події
         <input type="text" id="fTitle" placeholder="Наприклад, Битва під Берестечком" required>
       </label>
       <div class="row">
-        <label>Рік
-          <input type="number" id="fYear" min="900" max="2020" placeholder="1651" required>
+        <label class="field">Рік
+          <input type="number" id="fYear" min="-5000" max="2026" placeholder="1651" required>
         </label>
-        <label>Широта
-          <input type="number" id="fLat" step="any" placeholder="50.4900" required>
+        <label class="field">Широта
+          <input type="number" id="fLat" step="any" placeholder="50.36" required>
         </label>
-        <label>Довгота
-          <input type="number" id="fLng" step="any" placeholder="25.1500" required>
+        <label class="field">Довгота
+          <input type="number" id="fLng" step="any" placeholder="25.11" required>
         </label>
       </div>
-      <label>Опис
-        <textarea id="fDesc" placeholder="Коротко опишіть подію та її значення" required></textarea>
+      <label class="field">Категорія
+        <select id="fCat"></select>
       </label>
-      <label>Посилання на тест
+      <label class="field">Опис
+        <textarea id="fDesc" placeholder="Коротко про подію та її значення" required></textarea>
+      </label>
+      <label class="field">Посилання на тест (необов’язково)
         <input type="url" id="fTest" placeholder="https://forms.gle/...">
       </label>
-      <p class="hint">Порада: у Google Maps натисніть правою кнопкою миші на місце — перше число в підказці це широта, друге — довгота. Також можна просто клікнути по карті, коли ця вкладка відкрита.</p>
-      <button class="btn" type="submit">Додати подію</button>
+      <p class="hint">Клікніть по карті, поки відкрита ця вкладка, — координати підставляться самі.</p>
+      <button class="btn wide" type="submit">Додати подію</button>
       <p class="msg" id="formMsg" role="status"></p>
-      <button class="btn ghost" type="button" id="resetBtn">Видалити мої додані події</button>
     </form>
+
+    <h3 class="sub">Ваші події</h3>
+    <ul class="custom-list" id="customList"></ul>
+    <div class="io">
+      <button class="btn ghost" type="button" id="exportBtn">Зберегти у файл</button>
+      <label class="btn ghost file">Завантажити з файлу
+        <input type="file" id="importFile" accept="application/json,.json">
+      </label>
+    </div>
   </section>
 </aside>
 
+<!-- ===== Таймлайн ===== -->
 <footer class="timeline">
-  <div class="year-badge">
-    <small>Обраний рік</small>
-    <output id="yearOut" for="yearRange">988</output>
+  <div class="tl-head">
+    <div class="topic-chips" id="topicChips" role="group" aria-label="Періоди"></div>
+    <span class="tl-meta" id="tlMeta"></span>
   </div>
-  <div class="slider-wrap">
-    <input type="range" id="yearRange" min="900" max="2020" step="1" value="988" aria-label="Рік">
-    <div class="ticks" aria-hidden="true">
-      <span>900</span><span>1100</span><span>1300</span><span>1500</span><span>1700</span><span>1900</span><span>2020</span>
+  <div class="tl-body">
+    <div class="year-badge">
+      <output id="yearOut" for="yearRange">1649</output>
+      <small id="bordersNote">кордони ~1650 р.</small>
+    </div>
+    <div class="track" id="track">
+      <div class="track-lanes" id="trackLanes"></div>
+      <input type="range" id="yearRange" min="860" max="2026" step="1" value="1649" aria-label="Рік на карті">
+      <div class="track-axis" id="trackAxis" aria-hidden="true"></div>
     </div>
   </div>
 </footer>
 
-<!-- Блок 4: скрипти (спочатку Leaflet, потім ваш код) -->
+<!-- ===== Скрипти: спочатку Leaflet, потім дані, потім модулі ===== -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="script.js"></script>
+
+<script src="data/topics.js"></script>
+<script src="data/places.js"></script>
+<script src="data/events.js"></script>
+<script src="data/borders/ukrainian-states.js"></script>
+<!-- файли data/borders/borders_XXXX.js завантажуються за потреби (js/borders.js) -->
+
+<script src="js/core.js"></script>
+<script src="js/map.js"></script>
+<script src="js/borders.js"></script>
+<script src="js/timeline.js"></script>
+<script src="js/sidebar.js"></script>
+<script src="js/lesson.js"></script>
+<script src="js/quiz.js"></script>
+<script src="js/teacher.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

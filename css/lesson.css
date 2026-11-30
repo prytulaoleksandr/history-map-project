@@ -1,0 +1,20 @@
+/* ==========================================================
+   lesson.css — картка «Режиму уроку»
+   ========================================================== */
+.lesson-card {
+  position: absolute; z-index: 950; left: 50%; bottom: 16px; transform: translateX(-50%);
+  width: min(560px, calc(100% - 24px));
+  background: var(--chrome); border: 1px solid var(--gold); border-radius: 16px; box-shadow: var(--shadow);
+  padding: 14px 18px 16px;
+}
+.lesson-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); }
+.lesson-date { margin-top: 4px; font-family: "Literata", Georgia, serif; font-size: 26px; font-weight: 700; color: var(--gold); line-height: 1.1; }
+.lesson-title { font-size: 21px; line-height: 1.25; margin: 4px 0 6px; }
+.lesson-text { margin: 0 0 14px; font-size: 15px; line-height: 1.55; color: #d6dbe4; }
+.lesson-nav { display: flex; justify-content: space-between; gap: 10px; }
+.in-lesson .map-chips { display: none; }
+@media (max-width: 900px) {
+  .lesson-card { bottom: 64px; }
+  .lesson-date { font-size: 21px; }
+  .lesson-title { font-size: 18px; }
+}
