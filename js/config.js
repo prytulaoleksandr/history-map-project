@@ -6,6 +6,6 @@
    Поки поля порожні, сайт працює як раніше — без входу й класів.
    ========================================================== */
 window.CLOUD_CONFIG = {
-  url: "",      // наприклад: "https://abcdxyz.supabase.co"
-  anonKey: ""   // довгий рядок, що починається з "eyJ..." або "sb_publishable_..."
+  url: "https://rifwztatggphlhxwluds.supabase.co/rest/v1/",
+  anonKey: "sb_publishable_CqngMylfx33M5BElaoW3Lg_oLpR8Lk_"
 };
