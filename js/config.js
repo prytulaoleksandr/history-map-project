@@ -6,6 +6,6 @@
    Поки поля порожні, сайт працює як раніше — без входу й класів.
    ========================================================== */
 window.CLOUD_CONFIG = {
-  url: "https://rifwztatggphlhxwluds.supabase.co/rest/v1/",
+  url: "https://rifwztatggphlhxwluds.supabase.co",
   anonKey: "sb_publishable_CqngMylfx33M5BElaoW3Lg_oLpR8Lk_"
 };
