@@ -22,4 +22,5 @@
   App.renderMarkers();
   App.renderSidebar();
   App.updateBorders(App.state.year);
+  App.renderSettlements();
 })();

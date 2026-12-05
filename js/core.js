@@ -8,7 +8,12 @@
   var App = (window.App = {});
   App.YEAR_MIN = 860;
   App.YEAR_MAX = 2026;
-  App.STORE = { custom: "uaHistoryMap.customEvents", plans: "uaHistoryMap.lessonPlans" };
+  App.STORE = {
+    custom: "uaHistoryMap.customEvents", plans: "uaHistoryMap.lessonPlans",
+    overrides: "uaHistoryMap.overrides", hidden: "uaHistoryMap.hidden",
+    progress: "uaHistoryMap.progress", user: "uaHistoryMap.user", pin: "uaHistoryMap.teacherPin",
+    packMeta: "uaHistoryMap.packMeta"
+  };
 
   /* ---------- Допоміжні функції ---------- */
   App.$ = function (id) { return document.getElementById(id); };
@@ -25,6 +30,10 @@
   App.save = function (key, value) {
     try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* приватний режим — ігноруємо */ }
   };
+
+  /* Режим із сервером: уроки створюють лише викладачі, учні тільки проходять їх */
+  App.cloudOn = function () { return !!(App.cloud && App.cloud.enabled); };
+  App.canPlan = function () { return App.teacher || !App.cloudOn(); };
 
   /* ---------- Події-повідомлення між модулями ---------- */
   var handlers = {};
@@ -67,11 +76,12 @@
     };
   }
   App.fromCustom = function (c) {
+    var lat = c.lat, lng = c.lng;
     return {
-      id: c.id, y: c.year, y2: 0, d: String(c.year), place: "custom:" + c.lat.toFixed(2) + "," + c.lng.toFixed(2),
-      lat: c.lat, lng: c.lng, placeName: "Позначено викладачем",
-      cat: c.cat || "e", key: false, title: c.title, desc: c.desc,
-      topic: App.topicForYear(c.year), custom: true, test: c.test || ""
+      id: c.id, y: c.year, y2: c.year2 || 0, d: c.d || String(c.year), place: "custom:" + lat.toFixed(2) + "," + lng.toFixed(2),
+      lat: lat, lng: lng, placeName: c.placeName || "Позначено викладачем",
+      cat: c.cat || "e", key: !!c.key, title: c.title, desc: c.desc,
+      topic: c.topic != null ? c.topic : App.topicForYear(c.year), custom: true, test: c.test || "", note: c.note || ""
     };
   };
 
@@ -79,12 +89,43 @@
   // сумісність зі старою версією, де не було категорії
   App.customRaw.forEach(function (c) { if (!c.cat) c.cat = "e"; });
 
+  /* Зміни викладача до вбудованих подій: { id: { поле: нове значення } } — зберігаємо лише відмінності */
+  App.overrides = App.load(App.STORE.overrides, {});
+  App.hidden = App.load(App.STORE.hidden, {});
+  App.OVERRIDE_FIELDS = ["title", "desc", "d", "y", "y2", "lat", "lng", "placeName", "cat", "key", "topic", "test", "note"];
+
+  function applyOverride(ev, o) {
+    var copy = Object.assign({}, ev);
+    App.OVERRIDE_FIELDS.forEach(function (f) { if (o[f] !== undefined) copy[f] = o[f]; });
+    if (o.lat !== undefined || o.lng !== undefined) copy.place = "custom:" + copy.lat.toFixed(2) + "," + copy.lng.toFixed(2);
+    if (o.y !== undefined && o.topic === undefined) copy.topic = App.topicForYear(copy.y);
+    copy.edited = true;
+    return copy;
+  }
+
   App.rebuildEvents = function () {
     var base = (App._base = App._base || EVENTS_RAW.map(fromRaw));
-    App.events = base.concat(App.customRaw.map(App.fromCustom))
-      .sort(function (a, b) { return a.y - b.y; });
+    var all = base.map(function (ev) { return App.overrides[ev.id] ? applyOverride(ev, App.overrides[ev.id]) : ev; })
+      .concat(App.customRaw.map(App.fromCustom));
+    all.forEach(function (ev) { ev.hidden = !!App.hidden[ev.id]; });
+    App.allEvents = all.sort(function (a, b) { return a.y - b.y; });
+    App.byIdAll = {};
+    App.allEvents.forEach(function (ev) { App.byIdAll[ev.id] = ev; });
+    // приховані події зникають з карти, списків і тренажера, але лишаються в кабінеті
+    App.events = App.allEvents.filter(function (ev) { return !ev.hidden; });
     App.byId = {};
     App.events.forEach(function (ev) { App.byId[ev.id] = ev; });
+  };
+  App.baseEvent = function (id) {
+    return (App._base || []).filter(function (e) { return e.id === id; })[0] || null;
+  };
+  App.saveContent = function () {
+    App.save(App.STORE.custom, App.customRaw);
+    App.save(App.STORE.overrides, App.overrides);
+    App.save(App.STORE.hidden, App.hidden);
+    App.rebuildEvents();
+    App.emit("change", { custom: true });
+    App.emit("content");
   };
   App.rebuildEvents();
 

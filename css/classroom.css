@@ -1,0 +1,43 @@
+/* ==========================================================
+   classroom.css — вхід, класи, «Мій клас»
+   ========================================================== */
+input[type="email"] { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--raise); color: var(--ink); }
+
+/* вхід / реєстрація */
+.auth-tabs { display: flex; gap: 4px; margin: 12px 0 2px; padding: 4px; background: var(--raise); border-radius: 10px; }
+.auth-tab { flex: 1; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--muted); font-weight: 500; }
+.auth-tab[aria-selected="true"] { background: var(--chrome); color: var(--gold); box-shadow: inset 0 0 0 1px var(--line); }
+.role-pick { display: flex; gap: 18px; flex-wrap: wrap; }
+.modal-form { display: grid; gap: 12px; }
+
+/* панель класу вгорі кабінету */
+.cab-classbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cab-classbar select { min-width: 150px; max-width: 240px; }
+.cab-classbar .btn { padding: 8px 14px; }
+
+/* картки класів */
+.cl-form { display: grid; gap: 12px; max-width: 520px; }
+.cc-grid { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.class-card { display: grid; gap: 10px; align-content: start; }
+.class-card.active { border-color: var(--gold); }
+.cc-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cc-head h4 { margin: 0; font-size: 16px; }
+.cc-code { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.cc-code small { display: block; font-size: 12px; color: var(--muted); }
+.cc-code .btn { padding: 7px 12px; font-size: 13.5px; }
+.code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 22px; letter-spacing: .14em; color: var(--gold); margin-right: 8px; }
+.code.big { font-size: 32px; }
+.how { margin: 0; padding-left: 20px; color: var(--muted); line-height: 1.7; }
+
+/* «Мій клас» */
+.cr-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+.modal .card { margin-top: 12px; }
+.cr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cr-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.cr-list .btn { padding: 7px 12px; font-size: 13.5px; }
+.cr-list .ev-date { color: var(--gold); font-variant-numeric: tabular-nums; margin-right: 4px; }
+.cr-note { flex-basis: 100%; font-size: 13.5px; color: var(--muted); padding-left: 10px; border-left: 2px solid var(--violet); }
+.muted { color: var(--muted); }
+
+/* у режимі з сервером файловий обмін пакетами не потрібен */
+body.cloud-on .io { display: none; }

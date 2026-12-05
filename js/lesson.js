@@ -10,6 +10,7 @@
   var plans = App.load(App.STORE.plans, {}); // { topicId: [id, id, ...] }
 
   function planFor(topicId) {
+    if (!plans[topicId] && App.cloudOn()) plans[topicId] = [];   // з сервером уроки лише ті, що викладач склав сам
     if (!plans[topicId]) {
       // за замовчуванням — обов’язкові дати теми
       plans[topicId] = App.events.filter(function (ev) { return ev.topic === topicId && ev.key; })
@@ -17,10 +18,13 @@
     }
     return plans[topicId];
   }
-  function persist() { App.save(App.STORE.plans, plans); }
+  function persist() { App.save(App.STORE.plans, plans); App.emit("plans:changed"); }
+  // пакет від викладача міг замінити плани
+  App.on("plans:reload", function () { plans = App.load(App.STORE.plans, {}); renderPlan(); });
 
   App.isInPlan = function (ev) { return planFor(ev.topic).indexOf(ev.id) !== -1; };
   App.togglePlan = function (ev) {
+    if (!App.canPlan()) return;
     var p = planFor(ev.topic), i = p.indexOf(ev.id);
     if (i === -1) p.push(ev.id); else p.splice(i, 1);
     persist();
@@ -57,8 +61,11 @@
 
   /* ---------- Режим уроку ---------- */
   App.startLesson = function (topicId) {
-    var ids = planFor(topicId).slice().filter(function (id) { return App.byId[id]; })
+    // учень бачить лише плани, які опублікував викладач (без «обов’язкових за замовчуванням»)
+    var src = App.canPlan() ? planFor(topicId) : (plans[topicId] || []);
+    var ids = src.slice().filter(function (id) { return App.byId[id]; })
       .sort(function (a, b) { return App.byId[a].y - App.byId[b].y; });
+    if (!ids.length && !App.canPlan()) { App.toast("Викладач ще не склав урок із цієї теми.", "err"); return; }
     if (!ids.length) {
       App.selectTab("plan");
       $("planTopic").value = String(topicId);
@@ -67,7 +74,7 @@
       return;
     }
     App.selectTopic(topicId);
-    App.state.lesson = { ids: ids, i: 0, topic: topicId };
+    App.state.lesson = { ids: ids, i: 0, maxI: 0, topic: topicId };
     document.body.classList.add("in-lesson");
     $("lessonCard").hidden = false;
     $("lessonStart").textContent = "Завершити урок";
@@ -78,6 +85,8 @@
 
   App.endLesson = function () {
     if (!App.state.lesson) return;
+    var L0 = App.state.lesson;
+    if (App.trackLesson) App.trackLesson({ topic: L0.topic, viewed: Math.min(L0.maxI + 1, L0.ids.length), total: L0.ids.length });
     App.state.lesson = null;
     document.body.classList.remove("in-lesson");
     $("lessonCard").hidden = true;
@@ -92,6 +101,10 @@
     $("lessonDate").textContent = ev.d;
     $("lessonTitle").textContent = ev.title;
     $("lessonText").textContent = ev.desc + " Місце: " + ev.placeName + ".";
+    var note = $("lessonNote");
+    note.hidden = !ev.note;
+    note.textContent = ev.note || "";
+    L.maxI = Math.max(L.maxI || 0, L.i);
     $("lessonPrev").disabled = L.i === 0;
     $("lessonNext").textContent = L.i === L.ids.length - 1 ? "Завершити" : "Далі →";
     App.activeId = ev.id;
@@ -111,6 +124,10 @@
 
   $("lessonStart").addEventListener("click", function () {
     if (App.state.lesson) return App.endLesson();
+    if (!App.canPlan()) {            // учень: вибирає серед уроків свого викладача
+      if (App.cloud.user) App.openClassroom(); else App.openAuth(false);
+      return;
+    }
     var t = App.state.topic !== -1 ? App.state.topic : Number($("planTopic").value);
     App.startLesson(t);
   });
